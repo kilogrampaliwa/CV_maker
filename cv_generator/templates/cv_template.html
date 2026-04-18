@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ cv.name }} — CV</title>
+  <style>
+    /* ── Reset & Base ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 10pt; }
+    body {
+      font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+      color: #2d2d2d;
+      background: #fff;
+      line-height: 1.4;
+    }
+
+    /* ── Page layout ───────────────────────────────────────────────── */
+    /*
+     * min-height is 297mm minus Playwright margins (8mm top + 10mm bottom = 18mm).
+     * This prevents an empty gap at the bottom of page 1.
+     */
+    .page {
+      width: 210mm;
+      min-height: 279mm;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 68mm 1fr;
+      align-items: stretch;
+    }
+
+    /* ── Sidebar ───────────────────────────────────────────────────── */
+    .sidebar {
+      background: #2d325a;
+      color: #f0f0f0;
+      padding: 0 13pt 14pt;
+      position: relative;
+      z-index: 0;
+    }
+
+    .sidebar h2 {
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #a8b4e8;
+      margin: 12pt 0 4pt;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+      padding-bottom: 2pt;
+    }
+    .sidebar h2:first-of-type { margin-top: 6pt; }
+
+    .contact-item { font-size: 7.5pt; margin-bottom: 4pt; word-break: break-all; }
+    .contact-item a { color: #a8b4e8; text-decoration: none; }
+
+    .skill-row { margin-bottom: 4pt; }
+    .skill-name { font-size: 7.5pt; margin-bottom: 2pt; }
+    .skill-bar-bg { height: 3.5px; background: rgba(255,255,255,0.15); border-radius: 2px; }
+    .skill-bar-fill { height: 3.5px; background: #7c8fd4; border-radius: 2px; }
+
+    .sidebar-list { list-style: none; }
+    .sidebar-list li {
+      font-size: 7.5pt;
+      padding: 1.5pt 0;
+      border-bottom: 1px dotted rgba(255,255,255,0.08);
+    }
+    .lang-item { font-size: 7.5pt; margin-bottom: 3pt; }
+    .lang-level { color: #a8b4e8; font-size: 7pt; }
+
+    /* ── Main column ───────────────────────────────────────────────── */
+    .main {
+      padding: 16pt 16pt 14pt 18pt;
+    }
+
+    /* Header */
+    .header {
+      background: #2d325a;
+      color: #fff;
+      padding: 11pt 16pt;
+      margin: -16pt -16pt 12pt -18pt;
+    }
+    .header h1 {
+      font-size: 18pt;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    /* Nickname — github handle, shown only when contact has github */
+    .header .nickname {
+      font-size: 7pt;
+      color: rgba(200, 207, 232, 0.65);
+      font-family: 'Consolas', 'Courier New', monospace;
+      letter-spacing: 1px;
+      margin-top: 2pt;
+    }
+    .header .tagline {
+      font-size: 8.5pt;
+      color: #c8cfe8;
+      margin-top: 3pt;
+    }
+
+    /* Section titles */
+    .section { margin-bottom: 10pt; }
+    .section-title {
+      font-size: 8.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #2d325a;
+      padding-bottom: 2pt;
+      border-bottom: 2px solid #2d325a;
+      margin-bottom: 6pt;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Summary */
+    .summary-text { font-size: 8.5pt; color: #3a3a3a; }
+
+    /* ── Experience ────────────────────────────────────────────────── */
+    .exp-item {
+      margin-bottom: 7pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .exp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1pt;
+    }
+    .exp-title  { font-size: 8.5pt; font-weight: 700; color: #1a1a2e; }
+    .exp-period {
+      font-size: 7pt;
+      background: #2d325a;
+      color: #fff;
+      padding: 1pt 4pt;
+      border-radius: 2pt;
+      white-space: nowrap;
+    }
+    .exp-company { font-size: 8pt; color: #5a6d9c; font-weight: 600; margin-bottom: 2pt; }
+    .exp-desc    { font-size: 8pt; color: #444; margin-bottom: 2pt; }
+    .exp-highlights {
+      list-style: none;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .exp-highlights li {
+      font-size: 8pt;
+      color: #333;
+      padding-left: 11pt;
+      position: relative;
+      margin-bottom: 1.5pt;
+    }
+    .exp-highlights li::before {
+      content: "›";
+      position: absolute;
+      left: 2pt;
+      color: #2d325a;
+      font-weight: bold;
+    }
+
+    /* ── Projects ──────────────────────────────────────────────────── */
+    .project-item {
+      margin-bottom: 6pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .project-item .project-title  { font-size: 8.5pt; font-weight: 700; color: #1a1a2e; }
+    .project-item .project-desc   { font-size: 8pt; color: #444; }
+    .project-item .project-tech   { font-size: 7pt; color: #888; }
+    .project-period { font-size: 7.5pt; color: #888; margin-left: 4pt; }
+
+    /* ── Education ─────────────────────────────────────────────────── */
+    .edu-item {
+      margin-bottom: 5pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    /* 2-column grid when there are 3+ entries */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 10pt;
+      row-gap: 3pt;
+    }
+    .edu-degree      { font-size: 8.5pt; font-weight: 700; }
+    .edu-field       { font-size: 8pt;   color: #5a6d9c; }
+    .edu-institution { font-size: 8pt;   color: #444; }
+    .edu-period      { font-size: 7.5pt; color: #888; }
+    .edu-note        { font-size: 7.5pt; color: #888; font-style: italic; }
+
+    /* ── Print ─────────────────────────────────────────────────────── */
+    @media print {
+      html { font-size: 10pt; }
+      .page { margin: 0; width: 100%; }
+
+      .sidebar, .exp-period { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .header               { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .edu-grid             { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      /*
+       * Repeat sidebar background on every page.
+       * position:fixed in print CSS = same position on every page.
+       */
+      .sidebar-bg-repeat {
+        position: fixed;
+        top: 0; left: 0;
+        width: 68mm; height: 100%;
+        background: #2d325a;
+        z-index: -1;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      /*
+       * Sections CAN split across pages (otherwise a long Experience block
+       * leaves half a page blank). Individual items must NEVER split mid-entry.
+       * break-before: avoid-page keeps items from being orphaned at a page top.
+       */
+      .exp-item       { break-inside: avoid; page-break-inside: avoid; }
+      .project-item   { break-inside: avoid; page-break-inside: avoid; }
+      .edu-item       { break-inside: avoid; page-break-inside: avoid; }
+      .exp-highlights { break-inside: avoid; page-break-inside: avoid; }
+      .exp-desc       { break-inside: avoid; page-break-inside: avoid; }
+      /* Section title must never be the last thing on a page */
+      .section-title  { break-after: avoid; page-break-after: avoid; }
+      /* Keep sidebar section heading glued to its list, and never split a list */
+      .sidebar h2     { break-after: avoid; page-break-after: avoid; }
+      .sidebar-list   { break-inside: avoid; page-break-inside: avoid; }
+      p, li           { orphans: 4; widows: 4; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Repeating sidebar background (print only, via position:fixed) -->
+<div class="sidebar-bg-repeat" aria-hidden="true"></div>
+
+<div class="page">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────────── -->
+  <aside class="sidebar">
+
+    <!-- explicit top spacer — more reliable than padding-top in print rendering -->
+    <div style="height: 36pt;"></div>
+
+    {% if cv.contact %}
+    <h2>Contact</h2>
+    {% for key, val in cv.contact.items() %}
+    <div class="contact-item">
+      {% if key == 'email' %}
+        <a href="mailto:{{ val }}">{{ val }}</a>
+      {% elif key in ('linkedin', 'github') %}
+        <a href="https://{{ val }}">{{ val }}</a>
+      {% else %}
+        {{ val }}
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if cv.skills %}
+    <h2>Programming</h2>
+    {% for lang in cv.skills.get('programming', []) %}
+    <div class="skill-row">
+      <div class="skill-name">{{ lang }}</div>
+      <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:{{ skill_level(lang) }}%"></div></div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if cv.languages %}
+    <h2>Languages</h2>
+    {% for lang in cv.languages %}
+    <div class="lang-item">
+      {{ lang.language }} <span class="lang-level">{{ lang.level }}</span>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if cv.certifications %}
+    <h2>Certifications</h2>
+    <ul class="sidebar-list">
+    {% for cert in cv.certifications %}<li>{{ cert }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if cv.skills %}
+    {% if cv.skills.get('frameworks') %}
+    <h2>Frameworks &amp; Libraries</h2>
+    <ul class="sidebar-list">
+    {% for fw in cv.skills.get('frameworks', []) %}<li>{{ fw }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    <h2>Tools &amp; Infra</h2>
+    <ul class="sidebar-list">
+    {% for tool in cv.skills.get('tools', []) %}<li>{{ tool }}</li>{% endfor %}
+    </ul>
+
+    {% if cv.skills.get('databases') %}
+    <h2>Databases</h2>
+    <ul class="sidebar-list">
+    {% for db in cv.skills.get('databases', []) %}<li>{{ db }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if cv.skills.get('domains') %}
+    <h2>Domains</h2>
+    <ul class="sidebar-list">
+    {% for d in cv.skills.get('domains', []) %}<li>{{ d }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% endif %}
+
+    {% if cv.personal_strengths %}
+    <h2>Strengths</h2>
+    <ul class="sidebar-list">
+    {% for s in cv.personal_strengths %}<li>{{ s }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+  </aside>
+
+  <!-- ── Main column ──────────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Header: name + optional github nickname + tagline -->
+    <div class="header">
+      <h1>{{ cv.name | upper }}</h1>
+      {% if cv.github_nick %}<div class="nickname">github: {{ cv.github_nick }}</div>{% endif %}
+      {% if cv.tagline %}<div class="tagline">{{ cv.tagline }}</div>{% endif %}
+    </div>
+
+    <!-- Summary -->
+    {% if cv.summary %}
+    <div class="section">
+      <div class="section-title">Profile</div>
+      <div class="summary-text">{{ cv.summary }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Role / category focus -->
+    {% set focus = cv.get('role_focus') or cv.get('category_focus') or cv.get('group_focus') %}
+    {% if focus %}
+    <div class="section">
+      <div class="section-title">Why This Role</div>
+      <div class="summary-text">{{ focus }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Experience -->
+    {% if cv.experience %}
+    <div class="section">
+      <div class="section-title">Experience</div>
+      {% for exp in cv.experience %}
+      <div class="exp-item">
+        <div class="exp-header">
+          <span class="exp-title">{{ exp.title }}</span>
+          <span class="exp-period">{{ exp.period }}</span>
+        </div>
+        <div class="exp-company">{{ exp.company }}{% if exp.location %} · {{ exp.location }}{% endif %}</div>
+        {% if exp.description %}<div class="exp-desc">{{ exp.description }}</div>{% endif %}
+        {% if exp.highlights %}
+        <ul class="exp-highlights">
+        {% for h in exp.highlights %}<li>{{ h }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Projects — order from JSON (LLM sorts by 0.7×recency + 0.3×importance) -->
+    {% if cv.projects %}
+    <div class="section">
+      <div class="section-title">Projects</div>
+      {% for proj in cv.projects %}
+      <div class="project-item">
+        <span class="project-title">{{ proj.title }}</span>
+        {% if proj.period %}<span class="project-period">· {{ proj.period }}</span>{% endif %}
+        {% if proj.description %}<div class="project-desc">{{ proj.description }}</div>{% endif %}
+        {% if proj.technologies %}<div class="project-tech">{{ proj.technologies | join(', ') }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Education — 2-column grid when 3+ entries to save space -->
+    {% if cv.education %}
+    <div class="section" style="break-inside: avoid; page-break-inside: avoid;">
+      <div class="section-title">Education</div>
+      {% if cv.education|length >= 3 %}
+      <div class="edu-grid">
+      {% else %}
+      <div>
+      {% endif %}
+        {% for edu in cv.education %}
+        <div class="edu-item">
+          <div class="edu-degree">{{ edu.degree }}</div>
+          {% if edu.field %}<div class="edu-field">{{ edu.field }}</div>{% endif %}
+          <div class="edu-institution">{{ edu.institution }}</div>
+          <div class="edu-period">{{ edu.period }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,74 @@
+{
+  "description": "Ordered cascade of 4 models, cheapest to most expensive. Used by LLMClient.",
+  "models": [
+    {
+      "id": "google/gemini-2.0-flash-001",
+      "name": "Gemini 2.0 Flash",
+      "tier": 1,
+      "cost_tier": "cheap",
+      "context_tokens": 1000000,
+      "best_for": [
+        "offer scoring",
+        "offer text parsing",
+        "offer grouping summaries",
+        "quick structured JSON tasks",
+        "profile keyword extraction"
+      ],
+      "notes": "Fastest and cheapest. Excellent for JSON extraction tasks."
+    },
+    {
+      "id": "anthropic/claude-haiku-4-5",
+      "name": "Claude Haiku 4.5",
+      "tier": 2,
+      "cost_tier": "medium-low",
+      "context_tokens": 200000,
+      "best_for": [
+        "role cv generation",
+        "offer grouping",
+        "offer analysis",
+        "medium complexity JSON generation",
+        "old CV parsing"
+      ],
+      "notes": "Good balance of speed and quality. Use as default for CV tasks."
+    },
+    {
+      "id": "anthropic/claude-sonnet-4-5",
+      "name": "Claude Sonnet 4.5",
+      "tier": 3,
+      "cost_tier": "medium",
+      "context_tokens": 200000,
+      "best_for": [
+        "universal cv generation",
+        "individual cv generation",
+        "complex reasoning",
+        "profile enrichment",
+        "fallback when haiku gives poor output"
+      ],
+      "notes": "Strong reasoning. Use when quality matters more than cost."
+    },
+    {
+      "id": "anthropic/claude-opus-4",
+      "name": "Claude Opus 4",
+      "tier": 4,
+      "cost_tier": "expensive",
+      "context_tokens": 200000,
+      "best_for": [
+        "highest quality individual CVs",
+        "complex profile synthesis",
+        "last resort when all others fail"
+      ],
+      "notes": "Most capable. Reserve for final-pass CV quality tasks or failures."
+    }
+  ],
+  "task_defaults": {
+    "offer_scoring":   "google/gemini-2.0-flash-001",
+    "offer_parsing":   "google/gemini-2.0-flash-001",
+    "offer_grouping":  "google/gemini-2.0-flash-001",
+    "cv_extraction":   "google/gemini-2.0-flash-001",
+    "profile_enrich":  "google/gemini-2.0-flash-001",
+    "universal_cv":    "anthropic/claude-haiku-4-5",
+    "role_cv":         "google/gemini-2.0-flash-001",
+    "grouped_cv":      "google/gemini-2.0-flash-001",
+    "individual_cv":   "google/gemini-2.0-flash-001"
+  }
+}

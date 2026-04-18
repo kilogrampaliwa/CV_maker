@@ -1,0 +1,34 @@
+# API keys — never commit real keys
+api_keys/keys.json
+
+# Generated output
+cvs_created/
+logs/
+cv_maker.db
+
+# Personal user data (fill in your own copies)
+user_data_folders/whoami.md
+user_data_folders/enriched_profile.json
+user_data_folders/education/input/education_structured.json
+user_data_folders/work_experience/input/work_experience_structured.json
+user_data_folders/old_cv/old_cv_from_latex.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Editor / OS / local IDE config
+.claude/
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# History (VS Code local history extension)
+.history/
